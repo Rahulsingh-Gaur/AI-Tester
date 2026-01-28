@@ -1,0 +1,20 @@
+{
+    "name": "smart-ai-test-case-gen-2.0",
+    "version": "2.0.0",
+    "description": "Smart AI Test Case Gen 2.0 - Locally Powered AI Test Case Generator",
+    "main": "main.js",
+    "scripts": {
+        "start": "npx serve .",
+        "dev": "npx serve ."
+    },
+    "keywords": [
+        "ai",
+        "qa",
+        "testing",
+        "ollama",
+        "llm",
+        "local-ai"
+    ],
+    "author": "Gen 2.0 Team",
+    "license": "MIT"
+}

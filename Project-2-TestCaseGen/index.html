@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ollama Test Case Generator | BLAST Gen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+</head>
+
+<body class="theme-default">
+    <div id="wrapper">
+        <!-- Sidebar for History & Settings -->
+        <aside id="sidebar">
+            <div class="sidebar-section history-section">
+                <div class="section-header">
+                    <h3>🕒 Session History</h3>
+                    <div class="header-actions">
+                        <button id="clear-history-btn" class="secondary-btn danger-btn" title="Clear History">
+                            <span class="icon">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                </svg>
+                            </span>
+                            Clear History
+                        </button>
+                        <button id="new-chat-btn" title="New Chat">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="history-list" class="scrollable">
+                    <!-- History items injected here -->
+                    <div class="empty-history">No conversations yet</div>
+                </div>
+            </div>
+
+
+            <div class="sidebar-section">
+                <h3>⚙️ AI Settings</h3>
+                <div class="setting-item">
+                    <label>Model</label>
+                    <select id="model-select">
+                        <option value="llama3.2:3b">llama3.2:3b</option>
+                        <option value="codellama">codellama</option>
+                        <option value="mistral">mistral</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>Temperature (<span id="temp-val">0.7</span>)</label>
+                    <input type="range" id="temp-slider" min="0" max="1" step="0.1" value="0.7">
+                </div>
+                <div class="setting-item">
+                    <label>Template</label>
+                    <select id="template-select">
+                        <option value="standard">Standard Table</option>
+                        <option value="gherkin">Gherkin (BDD)</option>
+                        <option value="unit">Unit Tests (Pytest/Jest)</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>Export Test case</label>
+                    <div class="export-controls">
+                        <button id="export-json" class="export-btn">JSON</button>
+                        <button id="export-csv" class="export-btn">CSV</button>
+                        <button id="export-pdf" class="export-btn">PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>🎨 Themes</h3>
+                <div class="theme-grid">
+                    <button class="theme-btn active" data-theme="default" title="Default Dark"></button>
+                    <button class="theme-btn" data-theme="onedark" title="One Dark"></button>
+                    <button class="theme-btn" data-theme="monokai" title="Monokai"></button>
+                    <button class="theme-btn" data-theme="cyberpunk" title="Cyberpunk"></button>
+                    <button class="theme-btn" data-theme="midnight" title="Midnight"></button>
+                    <button class="theme-btn" data-theme="emerald" title="Emerald"></button>
+                    <button class="theme-btn" data-theme="sunset" title="Sunset"></button>
+                    <button class="theme-btn" data-theme="vscode" title="VS Code Dark+"></button>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Main Content Area -->
+        <div id="app">
+            <header>
+                <div class="logo">
+                    <span class="icon">🤖</span>
+                    <h1 class="glitch-text">Smart AI <span>Test Case Gen 2.0</span></h1>
+                </div>
+                <div class="header-right">
+                    <button id="clear-btn" class="secondary-btn">
+                        <span class="icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z">
+                                </path>
+                                <path d="M5 3v4"></path>
+                                <path d="M19 17v4"></path>
+                                <path d="M3 5h4"></path>
+                                <path d="M17 19h4"></path>
+                            </svg>
+                        </span> Clear
+                    </button>
+                    <div class="status">
+                        <span id="connection-dot" class="dot offline"></span>
+                        <span id="connection-text">Ollama Offline</span>
+                    </div>
+                </div>
+            </header>
+
+            <main id="chat-container">
+                <div id="messages">
+                    <div class="message assistant">
+                        <div class="avatar">🤖</div>
+                        <div class="content">
+                            Hello! I'm your AI Test Case Generator. Describe a feature or paste some code, and I'll
+                            generate comprehensive test cases locally.
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <div id="progress-container" class="hidden">
+                    <div class="progress-status">
+                        <div class="status-left">
+                            <span id="status-text">Analyzing requirements...</span>
+                            <div class="thinking-loader">
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progress-bar"></div>
+                    </div>
+                </div>
+                <div class="input-area">
+                    <input type="file" id="file-input" class="hidden" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt">
+                    <button id="upload-btn" class="secondary-btn" title="Upload PDF, Image, or Word Doc">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                    <div class="textarea-wrapper">
+                        <div id="file-status" class="hidden">
+                            <span class="file-icon">📄</span>
+                            <span id="selected-file-name"></span>
+                            <button id="remove-file-mini" title="Remove File">×</button>
+                        </div>
+                        <textarea id="user-input" placeholder="Type logic or paste requirements..." rows="1"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button id="stop-btn" class="hidden danger-btn" title="Stop Generation">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                            </svg>
+                        </button>
+                        <button id="send-btn" disabled>
+                            <span class="btn-text">Generate</span>
+                            <span class="spinner hidden"></span>
+                        </button>
+                    </div>
+                </div>
+                <p class="disclaimer">Build and Design with <span class="heart">❤️</span> Gen 2.0 • Safe & Secure</p>
+            </footer>
+        </div>
+    </div>
+    <script src="main.js" type="module"></script>
+</body>
+
+</html>
