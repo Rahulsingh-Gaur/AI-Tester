@@ -1,0 +1,19 @@
+{
+    "name": "test-plan-generator",
+    "version": "3.0.0",
+    "description": "AI-powered Test Plan Generator using Ollama",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node server.js"
+    },
+    "keywords": [
+        "test-plan",
+        "ollama",
+        "ai",
+        "testing",
+        "qa"
+    ],
+    "author": "",
+    "license": "MIT"
+}

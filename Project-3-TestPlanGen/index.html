@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Test Plan Generator | BLAST Protocol</title>
+    <meta name="description" content="Generate comprehensive IEEE 829-compliant test plans using local AI">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+</head>
+
+<body class="theme-default">
+    <div id="wrapper">
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <!-- History Section -->
+            <div class="sidebar-section history-section">
+                <div class="section-header">
+                    <h3>📋 Test Plan History</h3>
+                    <div class="header-actions">
+                        <button id="clear-history-btn" class="secondary-btn danger-btn" title="Clear History">
+                            <span class="icon">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                </svg>
+                            </span>
+                            Clear
+                        </button>
+                        <button id="new-plan-btn" title="New Test Plan">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="history-list" class="scrollable">
+                    <div class="empty-history">No test plans yet</div>
+                </div>
+            </div>
+
+            <!-- AI Settings -->
+            <div class="sidebar-section">
+                <h3>⚙️ AI Settings</h3>
+                <div class="setting-item">
+                    <label>Model</label>
+                    <select id="model-select">
+                        <option value="llama3.2:3b">llama3.2:3b</option>
+                        <option value="llama3">llama3</option>
+                        <option value="codellama">codellama</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>Temperature (<span id="temp-val">0.7</span>)</label>
+                    <input type="range" id="temp-slider" min="0" max="1" step="0.1" value="0.7">
+                </div>
+                <div class="setting-item">
+                    <label>Test Plan Template</label>
+                    <select id="template-select">
+                        <option value="comprehensive">Comprehensive (IEEE 829)</option>
+                        <option value="agile">Agile Test Plan</option>
+                        <option value="security">Security Test Plan</option>
+                        <option value="performance">Performance Test Plan</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>Testing Scope</label>
+                    <select id="scope-select">
+                        <option value="all">All Levels</option>
+                        <option value="unit">Unit Testing</option>
+                        <option value="integration">Integration Testing</option>
+                        <option value="system">System Testing</option>
+                        <option value="acceptance">Acceptance Testing</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="protocol-toggle">
+                        <span>🚀 BLAST Protocol Mode</span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label>Export Test Plan</label>
+                    <div class="export-controls">
+                        <button id="export-md" class="export-btn">MD</button>
+                        <button id="export-json" class="export-btn">JSON</button>
+                        <button id="export-pdf" class="export-btn">PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Themes -->
+            <div class="sidebar-section">
+                <h3>🎨 Themes</h3>
+                <div class="theme-grid">
+                    <button class="theme-btn active" data-theme="default" title="Default Dark"></button>
+                    <button class="theme-btn" data-theme="onedark" title="One Dark"></button>
+                    <button class="theme-btn" data-theme="monokai" title="Monokai"></button>
+                    <button class="theme-btn" data-theme="cyberpunk" title="Cyberpunk"></button>
+                    <button class="theme-btn" data-theme="midnight" title="Midnight"></button>
+                    <button class="theme-btn" data-theme="emerald" title="Emerald"></button>
+                    <button class="theme-btn" data-theme="sunset" title="Sunset"></button>
+                    <button class="theme-btn" data-theme="vscode" title="VS Code Dark+"></button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div id="app">
+            <header>
+                <div class="logo">
+                    <span class="icon">📋</span>
+                    <h1 class="glitch-text">AI Test Plan <span>Generator 3.0</span></h1>
+                </div>
+                <div class="header-right">
+                    <button id="clear-btn" class="secondary-btn">
+                        <span class="icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z">
+                                </path>
+                                <path d="M5 3v4"></path>
+                                <path d="M19 17v4"></path>
+                                <path d="M3 5h4"></path>
+                                <path d="M17 19h4"></path>
+                            </svg>
+                        </span> Clear
+                    </button>
+                    <div class="status">
+                        <span id="connection-dot" class="dot offline"></span>
+                        <span id="connection-text">Ollama Offline</span>
+                    </div>
+                </div>
+            </header>
+
+            <main id="chat-container">
+                <div id="messages">
+                    <div class="message assistant">
+                        <div class="avatar">📋</div>
+                        <div class="content">
+                            <strong>Welcome to AI Test Plan Generator!</strong><br><br>
+                            I'll help you create comprehensive, IEEE 829-compliant test plans using local AI.<br><br>
+                            <strong>How to use:</strong><br>
+                            • Describe your feature or requirement<br>
+                            • Select testing scope and template<br>
+                            • Generate a professional test plan instantly<br><br>
+                            Let's create your first test plan!
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <!-- Progress Bar -->
+                <div id="progress-container" class="hidden">
+                    <div class="progress-status">
+                        <div class="status-left">
+                            <span id="status-text">Analyzing requirements...</span>
+                            <div class="thinking-loader">
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progress-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="textarea-wrapper">
+                        <textarea id="user-input"
+                            placeholder="Describe your feature or requirement for test planning..." rows="1"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <input type="file" id="file-upload" hidden accept=".txt,.md,.json,.js,.pdf,.docx">
+                        <button id="upload-btn" class="secondary-btn" title="Upload File">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48">
+                                </path>
+                            </svg>
+                        </button>
+                        <button id="stop-btn" class="hidden danger-btn" title="Stop Generation">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                            </svg>
+                        </button>
+                        <button id="send-btn" disabled>
+                            <span class="btn-text">Generate Test Plan</span>
+                            <span class="spinner hidden"></span>
+                        </button>
+                    </div>
+                </div>
+                <p class="disclaimer">Built with <span class="heart">❤️</span> Test Plan Gen 3.0 • IEEE 829 Compliant •
+                    Local AI</p>
+            </footer>
+        </div>
+    </div>
+
+    <script src="main.js" type="module"></script>
+</body>
+
+</html>

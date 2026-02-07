@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-01-29T22:59:10.480638",
+  "status": "success",
+  "host": "http://localhost:11434",
+  "model": "llama3.2:3b",
+  "message": "Ollama handshake successful"
+}
